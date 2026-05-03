@@ -1,5 +1,6 @@
 import pygame
 import sys
+from config import FPS, BG_COLOR
 from game import Game
 from ui import UI
 
@@ -18,20 +19,23 @@ def main():
     running = True
     
     while running:
-        dt = clock.tick(60) / 1000.0
+        dt = clock.tick(FPS) / 1000.0
         
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
-                    running = False
+                    if ui.selected_tower_type:
+                        ui.selected_tower_type = None
+                    else:
+                        running = False
             ui.handle_event(event)
         
         game.update(dt)
         ui.update()
         
-        screen.fill((30, 30, 40))
+        screen.fill(BG_COLOR)
         ui.draw()
         pygame.display.flip()
     

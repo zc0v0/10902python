@@ -18,6 +18,8 @@ class Game:
         self.towers = []
         self.projectiles = []
         
+        self.tower_grid = {}
+        
         self.wave_timer = 0
         self.spawn_timer = 0
         self.enemies_in_wave = 0
@@ -138,11 +140,33 @@ class Game:
         )
         
         tower = tower_class(pixel_pos)
+        tower.cost = cost
+        tower.grid_pos = grid_pos
+        
         self.towers.append(tower)
+        self.tower_grid[grid_pos] = tower
         self.map.place_tower(grid_pos)
         self.energy -= cost
         
         return True
+    
+    def sell_tower(self, grid_pos):
+        if grid_pos not in self.tower_grid:
+            return False
+        
+        tower = self.tower_grid[grid_pos]
+        
+        refund = int(tower.cost * SELL_REFUND_RATIO)
+        self.energy += refund
+        
+        self.towers.remove(tower)
+        del self.tower_grid[grid_pos]
+        self.map.remove_tower(grid_pos)
+        
+        return True, refund
+    
+    def get_tower_at(self, grid_pos):
+        return self.tower_grid.get(grid_pos)
     
     def can_afford_tower(self, tower_type):
         if tower_type == "capacitor":

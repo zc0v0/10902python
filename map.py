@@ -92,3 +92,10 @@ class GameMap:
         if x < 0 or x >= self.grid_width or y < 0 or y >= self.grid_height:
             return False
         return self.grid[x][y] == 3
+    
+    def remove_tower(self, grid_pos):
+        x, y = grid_pos
+        if self.is_tower_cell(grid_pos):
+            self.grid[x][y] = 0
+            return True
+        return False
